@@ -19,13 +19,24 @@
         <url>http://somerepository.com/view.cgi</url>
     </scm>
     <properties>
-        <java.version>1.8</java.version>
+        <java.version>17</java.version>
+        <spring-cloud.version>2021.0.9</spring-cloud.version>
         <!-- Versions compatibles avec le JDK 21 du conteneur Jenkins -->
         <lombok.version>1.18.34</lombok.version>
         <byte-buddy.version>1.14.12</byte-buddy.version>
         <jacoco.version>0.8.12</jacoco.version>
     </properties>
-
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
     <dependencies>
         <!-- Use Log4j2 instead of Spring Boot's default Logback -->
         <dependency>
