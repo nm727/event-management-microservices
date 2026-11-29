@@ -1,0 +1,18 @@
+server:
+  port: 8082
+spring:
+  application:
+    name: participant-service
+  datasource:
+    url: ${PARTICIPANT_DB_URL:jdbc:mysql://localhost:3309/participant_db?allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${PARTICIPANT_DB_USERNAME:participant_user}
+    password: ${PARTICIPANT_DB_PASSWORD:local_participant_password}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update # For local development only; use migrations in production
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

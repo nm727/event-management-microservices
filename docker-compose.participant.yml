@@ -1,0 +1,22 @@
+# Separate Compose project to avoid treating the legacy and Event containers as orphans.
+name: participant-microservice
+services:
+  participant-db:
+    image: mysql:8
+    container_name: participant-service-mysql
+    environment:
+      MYSQL_DATABASE: participant_db
+      MYSQL_USER: participant_user
+      MYSQL_PASSWORD: ${PARTICIPANT_DB_PASSWORD:-local_participant_password}
+      MYSQL_ROOT_PASSWORD: ${PARTICIPANT_DB_ROOT_PASSWORD:-local_participant_root_password}
+    ports:
+      - "3309:3306"
+    volumes:
+      - participant_service_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  participant_service_mysql_data:
