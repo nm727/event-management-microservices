@@ -1,0 +1,21 @@
+name: logistics-microservice
+services:
+  logistics-db:
+    image: mysql:8
+    container_name: logistics-service-mysql
+    environment:
+      MYSQL_DATABASE: logistics_db
+      MYSQL_USER: logistics_user
+      MYSQL_PASSWORD: ${LOGISTICS_DB_PASSWORD:-local_logistics_password}
+      MYSQL_ROOT_PASSWORD: ${LOGISTICS_DB_ROOT_PASSWORD:-local_logistics_root_password}
+    ports:
+      - "3310:3306"
+    volumes:
+      - logistics_service_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  logistics_service_mysql_data:

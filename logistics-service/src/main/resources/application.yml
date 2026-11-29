@@ -1,0 +1,18 @@
+server:
+  port: 8083
+spring:
+  application:
+    name: logistics-service
+  datasource:
+    url: ${LOGISTICS_DB_URL:jdbc:mysql://localhost:3310/logistics_db?allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${LOGISTICS_DB_USERNAME:logistics_user}
+    password: ${LOGISTICS_DB_PASSWORD:local_logistics_password}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update # Local development only; use migrations for production
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
