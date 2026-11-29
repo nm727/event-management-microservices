@@ -29,3 +29,51 @@ eureka:
   instance:
     prefer-ip-address: true
 
+
+# KAN-12 defaults also work when Config Server is unavailable.
+# Config Server may override these properties per environment.
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 1000
+        readTimeout: 1500
+
+resilience4j:
+  retry:
+    configs:
+      default:
+        maxAttempts: 3
+        waitDuration: 500ms
+        retryExceptionPredicate: tn.fst.eventservice.services.TransientRemoteFailure
+    instances:
+      participant:
+        baseConfig: default
+      logistics:
+        baseConfig: default
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 6
+        minimumNumberOfCalls: 4
+        failureRateThreshold: 50
+        waitDurationInOpenState: 5s
+        permittedNumberOfCallsInHalfOpenState: 2
+        ignoreExceptions:
+          - feign.FeignException$FeignClientException
+    instances:
+      participant:
+        baseConfig: default
+      logistics:
+        baseConfig: default
+  ratelimiter:
+    configs:
+      default:
+        limitForPeriod: 5
+        limitRefreshPeriod: 1s
+        timeoutDuration: 0
+    instances:
+      participant:
+        baseConfig: default
+      logistics:
+        baseConfig: default

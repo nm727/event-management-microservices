@@ -22,6 +22,24 @@ public class Event {
     @Column(nullable = false)
     private float cout = 0f;
 
+    // External IDs only: both collection tables belong exclusively to the Event database.
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @ElementCollection
+    @CollectionTable(name = "event_participants", joinColumns = @JoinColumn(name = "event_id"),
+            uniqueConstraints = @UniqueConstraint(columnNames = {"event_id", "participant_id"}))
+    @Column(name = "participant_id", nullable = false)
+    private java.util.Set<Long> participantIds = new java.util.HashSet<>();
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @ElementCollection
+    @CollectionTable(name = "event_logistics", joinColumns = @JoinColumn(name = "event_id"),
+            uniqueConstraints = @UniqueConstraint(columnNames = {"event_id", "logistics_id"}))
+    @Column(name = "logistics_id", nullable = false)
+    private java.util.Set<Long> logisticsIds = new java.util.HashSet<>();
+
+    public java.util.Set<Long> getParticipantIds() { return participantIds; }
+    public java.util.Set<Long> getLogisticsIds() { return logisticsIds; }
+
     protected Event() { }
 
     public Event(String description, LocalDate dateDebut, LocalDate dateFin) {
