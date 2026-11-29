@@ -3,6 +3,8 @@ server:
 spring:
   application:
     name: participant-service
+  config:
+    import: "optional:configserver:http://localhost:8888"
   datasource:
     url: ${PARTICIPANT_DB_URL:jdbc:mysql://localhost:3309/participant_db?allowPublicKeyRetrieval=true&useSSL=false}
     username: ${PARTICIPANT_DB_USERNAME:participant_user}

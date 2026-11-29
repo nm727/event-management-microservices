@@ -1,0 +1,5 @@
+# Activate with: -Dspring-boot.run.profiles=cloud
+# This opt-in profile keeps the existing application.yml and tests intact.
+spring:
+  config:
+    import: configserver:${CONFIG_SERVER_URL:http://localhost:8888}

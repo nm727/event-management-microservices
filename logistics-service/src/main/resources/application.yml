@@ -3,6 +3,8 @@ server:
 spring:
   application:
     name: logistics-service
+  config:
+    import: "optional:configserver:http://localhost:8888"
   datasource:
     url: ${LOGISTICS_DB_URL:jdbc:mysql://localhost:3310/logistics_db?allowPublicKeyRetrieval=true&useSSL=false}
     username: ${LOGISTICS_DB_USERNAME:logistics_user}

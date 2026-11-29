@@ -4,6 +4,8 @@ server:
 spring:
   application:
     name: event-service
+  config:
+    import: "optional:configserver:http://localhost:8888"
   datasource:
     url: ${EVENT_DB_URL:jdbc:mysql://localhost:3308/event_db?allowPublicKeyRetrieval=true&useSSL=false}
     username: ${EVENT_DB_USERNAME:event_user}

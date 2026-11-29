@@ -1,0 +1,6 @@
+# Centralized, non-secret configuration for logistics-service.
+# Database credentials stay in local environment variables; do not commit them here.
+info:
+  service:
+    name: logistics-service
+    configuration: centralized

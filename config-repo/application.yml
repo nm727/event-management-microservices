@@ -1,0 +1,9 @@
+# Shared *non-secret* values served to all Config Clients.
+management:
+  info:
+    env:
+      enabled: true
+info:
+  configuration:
+    source: config-server
+    environment: local-development

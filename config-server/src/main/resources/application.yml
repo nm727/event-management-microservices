@@ -1,0 +1,21 @@
+server:
+  port: 8888
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          # For Windows, scripts/Start-ConfigServer.ps1 sets an absolute file:/// URL.
+          search-locations: ${CONFIG_REPO_LOCATION:file:../config-repo/}
+eureka:
+  client:
+    enabled: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

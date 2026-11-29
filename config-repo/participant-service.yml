@@ -1,0 +1,6 @@
+# Centralized, non-secret configuration for participant-service.
+# Database credentials stay in local environment variables; do not commit them here.
+info:
+  service:
+    name: participant-service
+    configuration: centralized

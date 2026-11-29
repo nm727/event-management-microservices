@@ -1,0 +1,20 @@
+# All business routes belong to the centralized config repository.
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: event-route
+          uri: lb://event-service
+          predicates:
+            - Path=/api/events,/api/events/**
+        - id: participant-route
+          uri: lb://participant-service
+          predicates:
+            - Path=/api/participants,/api/participants/**
+        - id: logistics-route
+          uri: lb://logistics-service
+          predicates:
+            - Path=/api/logistics,/api/logistics/**
+info:
+  gateway:
+    routing: central-config
