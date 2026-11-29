@@ -25,3 +25,4 @@ axon:
     processors:
       event-projection:
         mode: subscribing
+spring.zipkin.enabled: false

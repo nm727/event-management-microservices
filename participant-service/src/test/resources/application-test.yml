@@ -12,3 +12,4 @@ spring:
 eureka:
   client:
     enabled: false
+spring.zipkin.enabled: false

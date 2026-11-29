@@ -1,0 +1,36 @@
+# Local Docker Desktop monitoring; application JVMs run on the host.
+services:
+  # Optional override when merged with docker-compose.axon.yml for this local demo.
+  axon-server:
+    image: docker.axoniq.io/axoniq/axonserver:2024.2.3
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx384m -XX:+UseSerialGC"
+  prometheus:
+    image: prom/prometheus@sha256:efd719c99d83b060d9daefdcf00360461adf279f45ef5391f8d111892118753e
+    ports: ["127.0.0.1:9091:9090"]
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d"]
+  grafana:
+    image: grafana/grafana@sha256:b28bae15e219c998fb0e0424ed724930cc61b1f61fb404d47c862f9a23f9e572
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+  zipkin:
+    image: openzipkin/zipkin:3.4.4
+    ports: ["127.0.0.1:9411:9411"]
+    environment:
+      STORAGE_TYPE: mem
+      JAVA_TOOL_OPTIONS: "-Xms32m -Xmx256m -XX:+UseSerialGC"
+volumes:
+  prometheus_data:
+  grafana_data:
