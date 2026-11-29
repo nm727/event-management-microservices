@@ -1,0 +1,22 @@
+# Independent development database for Event Service.
+# Does not modify or replace the original docker-compose.yml.
+services:
+  event-db:
+    image: mysql:8
+    container_name: event-service-mysql
+    environment:
+      MYSQL_DATABASE: event_db
+      MYSQL_USER: event_user
+      MYSQL_PASSWORD: ${EVENT_DB_PASSWORD:-local_event_password}
+      MYSQL_ROOT_PASSWORD: ${EVENT_DB_ROOT_PASSWORD:-local_root_password}
+    ports:
+      - "3308:3306"
+    volumes:
+      - event_service_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  event_service_mysql_data:

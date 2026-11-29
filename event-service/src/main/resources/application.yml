@@ -1,0 +1,20 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: event-service
+  datasource:
+    url: ${EVENT_DB_URL:jdbc:mysql://localhost:3308/event_db?allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${EVENT_DB_USERNAME:event_user}
+    password: ${EVENT_DB_PASSWORD:local_event_password}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update # local development only; use migrations in production
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
