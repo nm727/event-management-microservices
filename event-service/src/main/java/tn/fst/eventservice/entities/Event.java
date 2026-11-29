@@ -40,6 +40,11 @@ public class Event {
     public java.util.Set<Long> getParticipantIds() { return participantIds; }
     public java.util.Set<Long> getLogisticsIds() { return logisticsIds; }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(name = "cqrs_aggregate_id", unique = true, length = 36)
+    private String cqrsAggregateId;
+    public String getCqrsAggregateId() { return cqrsAggregateId; }
+    public void setCqrsAggregateId(String id) { this.cqrsAggregateId = id; }
     protected Event() { }
 
     public Event(String description, LocalDate dateDebut, LocalDate dateFin) {

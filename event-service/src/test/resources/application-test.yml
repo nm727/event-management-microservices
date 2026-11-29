@@ -17,3 +17,11 @@ eureka:
   client:
     enabled: false
 
+
+axon:
+  axonserver:
+    enabled: false
+  eventhandling:
+    processors:
+      event-projection:
+        mode: subscribing

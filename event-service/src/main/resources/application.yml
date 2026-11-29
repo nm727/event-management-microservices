@@ -77,3 +77,18 @@ resilience4j:
         baseConfig: default
       logistics:
         baseConfig: default
+
+# KAN-13: Axon Server owns event history; this service's MySQL owns projections and tokens.
+axon:
+  axonserver:
+    servers: ${AXON_SERVER:localhost:8124}
+  serializer:
+    general: jackson
+    events: jackson
+    messages: jackson
+  eventhandling:
+    processors:
+      event-projection:
+        mode: tracking
+        thread-count: 1
+        batch-size: 1

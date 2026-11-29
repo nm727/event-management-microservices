@@ -35,6 +35,9 @@ public class EventService {
     public Event update(Long id, EventRequest request) {
         validateDates(request);
         Event event = findById(id);
+        if (event.getCqrsAggregateId() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Use CQRS command API for this event");
+        }
         event.setDescription(request.getDescription().trim());
         event.setDateDebut(request.getDateDebut());
         event.setDateFin(request.getDateFin());
@@ -43,6 +46,9 @@ public class EventService {
 
     public void delete(Long id) {
         Event event = findById(id);
+        if (event.getCqrsAggregateId() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Use CQRS command API for this event");
+        }
         repository.delete(event);
     }
 

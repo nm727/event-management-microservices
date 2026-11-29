@@ -1,0 +1,20 @@
+# Separate KAN-13 infrastructure; no existing MySQL volumes are changed.
+services:
+  axon-server:
+    image: docker.axoniq.io/axoniq/axonserver:2024.2.3
+    hostname: axon-server
+    ports:
+      - "127.0.0.1:8024:8024"
+      - "127.0.0.1:8124:8124"
+    environment:
+      AXONIQ_AXONSERVER_STANDALONE: "true"
+      AXONIQ_AXONSERVER_HOSTNAME: localhost
+      AXONIQ_AXONSERVER_DEVMODE_ENABLED: "true"
+    volumes:
+      - axon_data:/axonserver/data
+      - axon_events:/axonserver/events
+      - axon_config:/axonserver/config
+volumes:
+  axon_data:
+  axon_events:
+  axon_config:
