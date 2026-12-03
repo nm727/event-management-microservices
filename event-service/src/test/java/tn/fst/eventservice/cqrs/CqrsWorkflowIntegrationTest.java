@@ -44,6 +44,7 @@ class CqrsWorkflowIntegrationTest {
     @Autowired EventProjectionRepository states;
     @Autowired MockMvc mvc;
     @Autowired @Qualifier("eventSerializer") Serializer serializer;
+    @Autowired @Qualifier("messageSerializer") Serializer messageSerializer;
     @MockBean ParticipantClient participants;
     @MockBean LogisticsClient logistics;
     private final LocalDate start = LocalDate.of(2027, 1, 15);
@@ -68,8 +69,8 @@ class CqrsWorkflowIntegrationTest {
         commands.sendAndWait(new EventMessages.Update(id, "Updated", start, end.plusDays(1)));
         assertEquals("Updated", query(id).description());
         assertEquals(1, query(id).version());
-        assertTrue(queries.query(new EventMessages.All(), ResponseTypes.multipleInstancesOf(EventView.class))
-                .get(5, TimeUnit.SECONDS).stream().anyMatch(v -> v.aggregateId().equals(id)));
+        assertTrue(queries.query(new EventMessages.All(), EventMessages.Views.class)
+                .get(5, TimeUnit.SECONDS).items().stream().anyMatch(v -> v.aggregateId().equals(id)));
         commands.sendAndWait(new EventMessages.Delete(id));
         assertNull(query(id));
         assertFalse(events.existsById(created.idEvent()));
@@ -146,6 +147,22 @@ class CqrsWorkflowIntegrationTest {
         assertEquals(1, store.readEvents(id).asStream().count());
         mvc.perform(delete("/api/events/cqrs/commands/" + id)).andExpect(status().isAccepted());
         mvc.perform(get("/api/events/cqrs/queries/" + id)).andExpect(status().isNotFound());
+    }
+
+
+    @Test void listQuerySurvivesJacksonTransportWithTypedElements() throws Exception {
+        String id = create();
+        try {
+            EventMessages.Views source = queries.query(new EventMessages.All(), EventMessages.Views.class)
+                    .get(5, TimeUnit.SECONDS);
+            EventMessages.Views restored = messageSerializer.deserialize(messageSerializer.serialize(source, byte[].class));
+            assertEquals(source, restored);
+            assertTrue(restored.items().stream().anyMatch(v -> v.aggregateId().equals(id)));
+            mvc.perform(get("/api/events/cqrs/queries")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$").isArray());
+        } finally {
+            commands.sendAndWait(new EventMessages.Delete(id));
+        }
     }
 
     @Test void jacksonRoundTripsDomainEventsIncludingDates() {

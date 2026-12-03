@@ -1,7 +1,6 @@
 package tn.fst.eventservice.cqrs;
 
 import org.axonframework.eventsourcing.eventstore.EventStore;
-import org.axonframework.messaging.responsetypes.ResponseTypes;
 import org.axonframework.queryhandling.QueryGateway;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -30,8 +29,8 @@ public class EventQueryController {
 
     @GetMapping
     public List<EventView> all() throws Exception {
-        return queries.query(new EventMessages.All(), ResponseTypes.multipleInstancesOf(EventView.class))
-                .get(10, TimeUnit.SECONDS);
+        return queries.query(new EventMessages.All(), EventMessages.Views.class)
+                .get(10, TimeUnit.SECONDS).items();
     }
 
     public record HistoryItem(long sequence, String type, String timestamp) { }

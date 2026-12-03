@@ -20,6 +20,13 @@ class ParticipantControllerIntegrationTest {
     @Autowired MockMvc mvc;
 
     @Test
+    void openApiDescribesCrudAndSwaggerLoads() throws Exception {
+        mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.paths['/api/participants'].post").exists());
+        mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+    }
+
+    @Test
     void createReadUpdateDelete() throws Exception {
         String input = "{\"nom\":\"Tounsi\",\"prenom\":\"Ahmed\",\"tache\":\"ORGANISATEUR\"}";
         String updated = "{\"nom\":\"Tounsi\",\"prenom\":\"Amine\",\"tache\":\"ANIMATEUR\"}";

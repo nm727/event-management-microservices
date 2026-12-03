@@ -18,4 +18,6 @@ public final class EventMessages {
     public record Deleted(String aggregateId) { }
     public record ById(String aggregateId) { }
     public record All() { }
+    // Typed envelope preserves list element types across the Axon/Jackson transport.
+    public record Views(java.util.List<EventView> items) { }
 }

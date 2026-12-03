@@ -57,6 +57,17 @@ class ObservabilityIntegrationTest {
     }
     @AfterAll static void stop() { first.stop(0); second.stop(0); }
 
+    @Test void openApiIncludesCrudAssignmentsAndCqrs() {
+        var response = http.getForEntity("/v3/api-docs", com.fasterxml.jackson.databind.JsonNode.class);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        var paths = response.getBody().get("paths");
+        for (String path : new String[]{"/api/events", "/api/events/{eventId}/summary",
+                "/api/events/cqrs/commands", "/api/events/cqrs/queries/{id}"}) {
+            assertTrue(paths.has(path), "Missing OpenAPI path " + path);
+        }
+        assertEquals(HttpStatus.OK, http.getForEntity("/swagger-ui/index.html", String.class).getStatusCode());
+    }
+
     @Test void actuatorExportsActualHttpJvmAndResilienceMetrics() throws Exception {
         assertEquals(HttpStatus.OK, http.getForEntity("/actuator/health", String.class).getStatusCode());
         assertEquals(HttpStatus.OK, http.getForEntity("/actuator/info", String.class).getStatusCode());

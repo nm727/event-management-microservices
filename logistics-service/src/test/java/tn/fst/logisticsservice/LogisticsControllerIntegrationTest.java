@@ -20,6 +20,13 @@ class LogisticsControllerIntegrationTest {
     @Autowired MockMvc mvc;
 
     @Test
+    void openApiDescribesCrudAndSwaggerLoads() throws Exception {
+        mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.paths['/api/logistics'].post").exists());
+        mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+    }
+
+    @Test
     void createReadUpdateDelete() throws Exception {
         String original = "{\"description\":\"Projecteur\",\"reserve\":true,\"prixUnit\":120.50,\"quantite\":2}";
         String updated = "{\"description\":\"Projecteur HD\",\"reserve\":false,\"prixUnit\":130.00,\"quantite\":3}";

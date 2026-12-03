@@ -1,10 +1,14 @@
 # Run from any directory after packaging the six services. Requires Java 17 and the three MySQL containers.
 # Owns only the resources it starts; audit history and persistent volumes are retained.
 [CmdletBinding()]
-param()
+param(
+    [ValidateSet('KAN14','KAN15')][string]$Scenario = 'KAN14',
+    [scriptblock]$AfterReady,
+    [scriptblock]$BeforeDeletion
+)
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
-$runDir = Join-Path $repoRoot ('event-service/target/kan14-live-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$runDir = Join-Path $repoRoot ('event-service/target/' + $Scenario.ToLower() + '-live-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 # Use the actual JVM, not the Windows javapath launcher which spawns a child process.
 if (-not $env:JAVA_HOME) { throw 'Set JAVA_HOME to your Java 17 JDK directory.' }
 $javaExecutable = Join-Path $env:JAVA_HOME 'bin/java.exe'
@@ -198,6 +202,8 @@ try {
     if ($grafana.status -ne 'success' -or [int]$grafana.data.result[0].value[1] -ne 7) { throw 'Grafana cannot query Prometheus' }
     Write-Host 'PASS provisioned Grafana dashboard and real data-source query'
 
+    if ($AfterReady) { . $AfterReady }
+
     $p = Send-Json POST '/api/participants' '{"nom":"KAN14","prenom":"Demo","tache":"ORGANISATEUR"}'
     $created.Add("http://localhost:8082/api/participants/$($p.idPart)")
     $l = Send-Json POST '/api/logistics' '{"description":"KAN14 Projecteur","reserve":true,"prixUnit":120.50,"quantite":2}'
@@ -248,6 +254,7 @@ try {
     Assert-Status 'http://localhost:8080/api/events/9223372036854775807' 404
     Send-Json PUT "/api/events/cqrs/commands/$aggregateId" '{"description":"KAN14 Updated","dateDebut":"2027-01-15","dateFin":"2027-01-17"}' | Out-Null
     Wait-Json "http://localhost:8080$query" { param($v) $v.description -eq 'KAN14 Updated' -and $v.version -eq 1 } | Out-Null
+    if ($BeforeDeletion) { . $BeforeDeletion }
     Send-Json DELETE "/api/events/cqrs/commands/$aggregateId" | Out-Null
     Wait-NotFound "http://localhost:8080$query"
     $history = Send-Json GET "$query/history"
@@ -271,7 +278,7 @@ try {
         }
     }
     $checks | ConvertTo-Json -Depth 5 | Set-Content (Join-Path $runDir 'dashboard-query-checks.json')
-    Write-Host 'KAN-14 LIVE DEMO PASSED'
+    Write-Host "$Scenario LIVE DEMO PASSED"
 } finally {
     if ($aggregateId) {
         try {

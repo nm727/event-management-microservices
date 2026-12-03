@@ -55,6 +55,7 @@ class EventAssignmentIntegrationTest {
     @Autowired CircuitBreakerRegistry breakers;
     @Autowired RateLimiterRegistry limiters;
     @Autowired JdbcTemplate jdbc;
+    @Autowired org.springframework.cloud.client.discovery.simple.SimpleDiscoveryProperties discoveryProperties;
     private long eventId;
 
     // Exercise named Feign clients and Spring Cloud LoadBalancer, without an external Eureka process.
@@ -236,10 +237,29 @@ class EventAssignmentIntegrationTest {
 
     @Test
     void slowUpstreamTimesOutWithBoundedRetries() throws Exception {
-        delayMs = 1500;
+        delayMs = 6000; // Upstream response exceeds five seconds.
+        long started = System.nanoTime();
         mvc.perform(post(path("/participants/7"))).andExpect(status().isServiceUnavailable());
         assertEquals(3, participantCalls.get());
+        assertTrue(java.time.Duration.ofNanos(System.nanoTime() - started).toMillis() < 5500);
         mvc.perform(get(path("/assignments"))).andExpect(jsonPath("$.participantIds").isEmpty());
+    }
+
+
+    @Test
+    void incorrectDiscoveryAddressFailsWithoutAssignmentThenRecovers() throws Exception {
+        var instance = discoveryProperties.getInstances().get("participant-service").get(0);
+        var original = instance.getUri();
+        try (java.net.ServerSocket invalidEndpoint = new java.net.ServerSocket(0)) {
+            instance.setUri(java.net.URI.create("http://localhost:" + invalidEndpoint.getLocalPort()));
+            mvc.perform(post(path("/participants/7"))).andExpect(status().isServiceUnavailable());
+            assertEquals(0, participantCalls.get());
+            mvc.perform(get(path("/assignments"))).andExpect(jsonPath("$.participantIds").isEmpty());
+        } finally {
+            instance.setUri(original);
+        }
+        mvc.perform(post(path("/participants/7"))).andExpect(status().isOk());
+        assertEquals(1, participantCalls.get());
     }
 
     @Test

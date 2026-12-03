@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import tn.fst.eventservice.entities.Event;
 import tn.fst.eventservice.repositories.EventRepository;
-import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
@@ -65,10 +64,10 @@ public class EventProjection {
 
     @QueryHandler
     @Transactional(readOnly = true)
-    public List<EventView> all(EventMessages.All query) {
-        return states.findByDeletedFalseOrderByEventIdAsc().stream()
+    public EventMessages.Views all(EventMessages.All query) {
+        return new EventMessages.Views(states.findByDeletedFalseOrderByEventIdAsc().stream()
                 .map(s -> EventView.from(s, events.findById(s.getEventId()).orElseThrow()))
-                .collect(Collectors.toList());
+                .collect(Collectors.toList()));
     }
 
     private EventProjectionState state(String id) {
