@@ -1,0 +1,21 @@
+<header class="page-heading"><div><p class="eyebrow">Plan & coordinate</p><h1>Events</h1><p class="muted">Your events, people and resources in one place.</p></div><button class="primary" (click)="open()" [disabled]="busy() || !!pendingId()">Create event</button></header>
+@if(error()){<div class="alert error" role="alert">{{error()}} <button (click)="load()" [disabled]="busy()">Refresh</button></div>}
+@if(notice()){<p class="alert success" role="status">{{notice()}}</p>}
+@if(busy()){<p class="loading" role="status">Working... Please wait for confirmation.</p>}
+@if(pendingId()){<div class="alert" role="status">Creation may still be processing. Do not submit another command.<br><code>{{pendingId()}}</code><button (click)="checkPending()" [disabled]="busy()">Check creation status</button></div>}
+@if(showForm()){
+<section class="panel"><h2>{{editing()?'Edit event':'Create event'}}</h2>
+<form #eventForm="ngForm" (ngSubmit)="save()" class="form-grid">
+<label class="wide">Description<input name="description" [(ngModel)]="form.description" required maxlength="255" placeholder="e.g. Research & innovation day"></label>
+<label>Start date<input name="dateDebut" type="date" [(ngModel)]="form.dateDebut" required></label>
+<label>End date<input name="dateFin" type="date" [(ngModel)]="form.dateFin" [min]="form.dateDebut" required></label>
+@if(!editing()){<label>Workflow<select name="mode" [(ngModel)]="mode"><option value="cqrs">CQRS | command history</option><option value="legacy">Legacy | direct CRUD</option></select></label>}
+@if(form.dateDebut && form.dateFin && form.dateFin<form.dateDebut){<p class="field-error wide">End date must be on or after start date.</p>}
+<div class="actions wide"><button class="primary" type="submit" [disabled]="eventForm.invalid || !valid() || busy() || !!pendingId()">Save event</button><button type="button" (click)="showForm.set(false)" [disabled]="busy()">Close form</button></div>
+</form></section>}
+<section class="panel"><div class="section-heading"><h2>Event register <span class="count">{{events().length}}</span></h2><label class="search">Search<input type="search" aria-label="Search events" [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Find an event"></label></div>
+<div class="table-wrap"><table><thead><tr><th>Event</th><th>Dates</th><th>Workflow</th><th>Stored cost</th><th>Actions</th></tr></thead><tbody>
+@for(event of filtered();track event.idEvent){<tr><td><a [routerLink]="['/events',event.idEvent]" class="strong">{{event.description}}</a><small>#{{event.idEvent}}</small></td><td>{{event.dateDebut}}<small>to {{event.dateFin}}</small></td><td><span class="badge">{{event.aggregateId?'CQRS':'Legacy'}}</span></td><td>{{event.cout | number:'1.2-2'}}</td><td class="actions"><button (click)="open(event)" [disabled]="busy() || !!pendingId()">Edit</button><button class="danger" (click)="remove(event)" [disabled]="busy()">Delete</button></td></tr>}
+</tbody></table></div>
+@if(!busy() && !error() && filtered().length===0){<div class="empty"><h3>No events to display</h3><p>Create your first event or try another search.</p></div>}
+<p class="footnote">Stored cost is the legacy value. Open an event for its current reserved logistics cost.</p></section>

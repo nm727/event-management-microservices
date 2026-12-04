@@ -1,0 +1,24 @@
+<a routerLink="/events" class="back">Back to all events</a>
+@if(error()){<p class="alert error" role="alert">{{error()}} <button (click)="load()" [disabled]="busy()">Retry event</button></p>}
+@if(busy()){<p class="loading" role="status">Loading event / saving assignment...</p>}
+@if(notice()){<p class="alert success" role="status">{{notice()}}</p>}
+@if(event();as e){
+<header class="page-heading"><div><p class="eyebrow">Event #{{e.idEvent}}</p><h1>{{e.description}}</h1><p class="muted">{{e.dateDebut}} | {{e.dateFin}}</p></div><span class="badge">{{e.aggregateId?'CQRS | version '+e.version:'Legacy event'}}</span></header>
+<div class="overview-grid"><section class="panel cost"><p class="eyebrow">Live reserved cost</p>
+@if(costLoading()){<p role="status">Calculating...</p>}@else if(summary();as s){<p class="cost-value" data-testid="reserved-cost">{{s.reservedCost | number:'1.2-2'}}</p><p class="muted">Reserved items only | current remote prices</p>}@else{<p class="cost-value">Unavailable</p>}
+@if(costError()){<p class="alert error" role="alert">{{costError()}}</p>}
+<button (click)="refreshCost()" [disabled]="costLoading()||busy()">Refresh cost</button></section>
+<section class="panel"><h2>Stored assignments</h2><p>Participants: <strong>{{links()?.participantIds?.join(', ') || 'None assigned'}}</strong></p><p>Logistics: <strong>{{links()?.logisticsIds?.join(', ') || 'None assigned'}}</strong></p><p class="footnote">IDs remain readable during a dependency outage. A deleted remote record can invalidate an assignment.</p><p>Legacy stored cost: {{e.cout | number:'1.2-2'}}</p></section></div>
+@if(catalogError()){<p class="alert error" role="alert">Assignment choices: {{catalogError()}} <button (click)="catalogs()">Reload choices</button></p>}
+<div class="overview-grid">
+<section class="panel"><h2>Participants</h2><form class="inline-form" (ngSubmit)="assign('participants')"><label>Assign participant<select name="participantId" [(ngModel)]="participantId" required><option [ngValue]="null">Select a participant</option>@for(p of people();track p.idPart){@if(!links()?.participantIds?.includes(p.idPart)){<option [ngValue]="p.idPart">{{p.prenom}} {{p.nom}} | {{p.tache}}</option>}}</select></label><button class="primary" [disabled]="!participantId||busy()||costLoading()">Assign participant</button></form>
+@if(summary();as s){@for(p of s.participants;track p.idPart){<div class="resource-row"><strong>{{p.prenom}} {{p.nom}}</strong><span class="badge">{{p.tache}}</span></div>}@empty{<p class="empty">No participants assigned yet.</p>}}@else{<p class="muted">Details unavailable. Stored IDs are shown above.</p>}
+</section>
+<section class="panel"><h2>Logistics</h2><form class="inline-form" (ngSubmit)="assign('logistics')"><label>Assign logistics<select name="logisticsId" [(ngModel)]="logisticsId" required><option [ngValue]="null">Select a logistics item</option>@for(l of items();track l.idLog){@if(!links()?.logisticsIds?.includes(l.idLog)){<option [ngValue]="l.idLog">{{l.description}} | {{l.reserve?'reserved':'not reserved'}}</option>}}</select></label><button class="primary" [disabled]="!logisticsId||busy()||costLoading()">Assign logistics</button></form>
+@if(summary();as s){@for(l of s.logistics;track l.idLog){<div class="resource-row"><div><strong>{{l.description}}</strong><small>{{l.prixUnit | number:'1.2-2'}} | {{l.quantite}}</small></div><span class="badge" [class.reserved]="l.reserve">{{l.reserve?'Reserved':'Not reserved'}}</span></div>}@empty{<p class="empty">No logistics assigned yet.</p>}}@else{<p class="muted">Details unavailable. Stored IDs are shown above.</p>}
+</section></div>
+@if(e.aggregateId){<section class="panel"><div class="section-heading"><h2>Command event history</h2><button (click)="showHistory()" [disabled]="historyLoading()">{{historyLoading()?'Loading...':'View history'}}</button></div><p class="footnote">Aggregate UUID: <code>{{e.aggregateId}}</code></p>
+@if(historyError()){<p class="alert error" role="alert">{{historyError()}}</p>}
+@if(history();as entries){<div class="table-wrap"><table><thead><tr><th>Sequence</th><th>Event type</th><th>Timestamp</th></tr></thead><tbody>@for(entry of entries;track entry.sequence){<tr><td>{{entry.sequence}}</td><td>{{entry.type}}</td><td>{{entry.timestamp}}</td></tr>}</tbody></table></div>}
+</section>}
+}

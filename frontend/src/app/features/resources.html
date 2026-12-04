@@ -1,0 +1,28 @@
+<header class="page-heading"><div><p class="eyebrow">People & resources</p><h1>{{title}}</h1><p class="muted">{{isParticipant?'Manage the people who bring your events to life.':'Prepare and reserve resources for your events.'}}</p></div><button class="primary" (click)="open()" [disabled]="busy()">Add {{isParticipant?'participant':'item'}}</button></header>
+@if(error()){<p class="alert error" role="alert">{{error()}} <button (click)="load()" [disabled]="busy()">Retry</button></p>}
+@if(notice()){<p class="alert success" role="status">{{notice()}}</p>}
+@if(busy()){<p class="loading" role="status">Working...</p>}
+@if(showForm()){<section class="panel"><h2>{{editingId?'Edit':'Add'}} {{isParticipant?'participant':'logistics item'}}</h2>
+<form #resourceForm="ngForm" class="form-grid" (ngSubmit)="save()">
+@if(isParticipant){
+<label>Surname<input name="nom" [(ngModel)]="person.nom" required maxlength="255"></label>
+<label>First name<input name="prenom" [(ngModel)]="person.prenom" required maxlength="255"></label>
+<label>Role<select name="tache" [(ngModel)]="person.tache" required>@for(role of roles;track role){<option [value]="role">{{role}}</option>}</select></label>
+}@else{
+<label class="wide">Description<input name="description" [(ngModel)]="item.description" required maxlength="255"></label>
+<label>Unit price<input name="prixUnit" type="number" [(ngModel)]="item.prixUnit" required min="0" max="9999999999.99" step="0.01"></label>
+<label>Quantity<input name="quantite" type="number" [(ngModel)]="item.quantite" required min="0" max="2147483647" step="1"></label>
+<label class="check"><input name="reserve" type="checkbox" [(ngModel)]="item.reserve"> Reserved</label>
+}
+<p class="footnote wide">All fields are required. Prices and quantities must be non-negative.</p>
+<div class="actions wide"><button class="primary" type="submit" [disabled]="resourceForm.invalid || !valid() || busy()">Save {{isParticipant?'participant':'item'}}</button><button type="button" (click)="showForm.set(false)" [disabled]="busy()">Cancel</button></div>
+</form></section>}
+<section class="panel"><div class="section-heading"><h2>{{title}} register</h2><button (click)="load()" [disabled]="busy()">Refresh</button></div>
+<div class="table-wrap"><table>
+@if(isParticipant){
+<thead><tr><th>Name</th><th>Role</th><th>Actions</th></tr></thead><tbody>@for(p of participants();track p.idPart){<tr><td class="strong">{{p.prenom}} {{p.nom}}<small>#{{p.idPart}}</small></td><td><span class="badge">{{p.tache}}</span></td><td class="actions"><button (click)="open(p)" [disabled]="busy()">Edit</button><button class="danger" (click)="remove(p.idPart,p.prenom+' '+p.nom)" [disabled]="busy()">Delete</button></td></tr>}</tbody>
+}@else{
+<thead><tr><th>Item</th><th>Reservation</th><th>Unit price</th><th>Quantity</th><th>Actions</th></tr></thead><tbody>@for(l of logistics();track l.idLog){<tr><td class="strong">{{l.description}}<small>#{{l.idLog}}</small></td><td><span class="badge" [class.reserved]="l.reserve">{{l.reserve?'Reserved':'Not reserved'}}</span></td><td>{{l.prixUnit | number:'1.2-2'}}</td><td>{{l.quantite}}</td><td class="actions"><button (click)="open(undefined,l)" [disabled]="busy()">Edit</button><button class="danger" (click)="remove(l.idLog,l.description)" [disabled]="busy()">Delete</button></td></tr>}</tbody>
+}</table></div>
+@if(!busy()&&!error()&&(isParticipant?participants().length:logistics().length)===0){<div class="empty"><h3>Nothing here yet</h3><p>Add {{isParticipant?'a participant':'a logistics item'}}, then assign it from an event's details page.</p></div>}
+</section>
