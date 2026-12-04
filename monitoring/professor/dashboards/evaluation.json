@@ -1,0 +1,899 @@
+{
+    "schemaVersion":  39,
+    "time":  {
+                 "to":  "now",
+                 "from":  "now-15m"
+             },
+    "version":  1,
+    "panels":  [
+                   {
+                       "id":  1,
+                       "collapsed":  false,
+                       "panels":  [
+
+                                  ],
+                       "type":  "row",
+                       "title":  "A - Architecture and availability",
+                       "gridPos":  {
+                                       "y":  0,
+                                       "w":  24,
+                                       "h":  1,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "gridPos":  {
+                                       "y":  1,
+                                       "w":  24,
+                                       "h":  5,
+                                       "x":  0
+                                   },
+                       "title":  "Read evidence correctly",
+                       "id":  2,
+                       "type":  "text",
+                       "options":  {
+                                       "content":  "Live charts use the existing Professor Prometheus datasource. No data means no matching samples, not zero failures. Initial queries were matched to saved raw KAN-15 exports; current live validation is pending. Do not infer retry attempts, fallback invocation or load balancing from HTTP status alone. See PROFESSOR-DEMO.md for exact commands and evidence status.",
+                                       "mode":  "markdown"
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  3,
+                       "type":  "timeseries",
+                       "description":  "Each instance is a separate scrape target: Config 8888, Eureka 8761, Gateway 8080, Event 8081, Participant 8082, Logistics A 8083 and B 8084. Missing series is not healthy.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "up{job=\"spring-services\"}",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Seven Spring applications - 1 UP / 0 DOWN",
+                       "gridPos":  {
+                                       "y":  6,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  4,
+                       "type":  "timeseries",
+                       "description":  "Counters since JVM start; restarts reset them. Includes real API traffic, excludes actuator polling.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "sum by(application,instance) (http_server_requests_seconds_count{job=\"spring-services\",uri!~\"/actuator.*\"})",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Business request counts by application and instance",
+                       "gridPos":  {
+                                       "y":  12,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  5,
+                       "type":  "timeseries",
+                       "description":  "Heap used, not total process resident memory or Docker memory.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "bytes"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "sum by(application,instance) (jvm_memory_used_bytes{job=\"spring-services\",area=\"heap\"})",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "JVM heap by application and instance",
+                       "gridPos":  {
+                                       "y":  18,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "id":  6,
+                       "collapsed":  false,
+                       "panels":  [
+
+                                  ],
+                       "type":  "row",
+                       "title":  "B - Spring Cloud LoadBalancer / Logistics replicas",
+                       "gridPos":  {
+                                       "y":  24,
+                                       "w":  24,
+                                       "h":  1,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  7,
+                       "type":  "timeseries",
+                       "description":  "Stop only the selected replica with the existing helper; the other target must remain UP. Eureka registrations alone do not prove distribution.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "up{job=\"spring-services\",instance=~\".*:808[34]\"}",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Logistics A 8083 and B 8084 availability",
+                       "gridPos":  {
+                                       "y":  25,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  8,
+                       "type":  "timeseries",
+                       "description":  "Repeated Gateway Event summaries with an assigned Logistics ID should increase both counters. Pause direct Logistics GETs to attribute this traffic to Feign summaries.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "sum by(instance) (http_server_requests_seconds_count{job=\"spring-services\",application=\"logistics-service\",method=\"GET\",uri=~\"/api/logistics/.*\"})",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Logistics ID lookup requests - A versus B",
+                       "gridPos":  {
+                                       "y":  31,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  9,
+                       "type":  "timeseries",
+                       "description":  "During an actual replica outage, survivor traffic must continue; after recovery both counters should increase. Rate windows lag; do not connect gaps.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "reqps"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "sum by(instance) (rate(http_server_requests_seconds_count{job=\"spring-services\",application=\"logistics-service\",method=\"GET\",uri=~\"/api/logistics/.*\"}[1m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Logistics ID lookups per second - failover and recovery",
+                       "gridPos":  {
+                                       "y":  37,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  10,
+                       "type":  "timeseries",
+                       "description":  "Existing Replica helper calls the collection API; this panel captures that demonstration separately from summary ID lookups.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "reqps"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "sum by(instance) (rate(http_server_requests_seconds_count{job=\"spring-services\",application=\"logistics-service\",uri=~\"/api/logistics.*\"}[1m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "All Logistics API requests by instance",
+                       "gridPos":  {
+                                       "y":  43,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "id":  11,
+                       "collapsed":  false,
+                       "panels":  [
+
+                                  ],
+                       "type":  "row",
+                       "title":  "C - Resilience4j (separate participant and logistics instances)",
+                       "gridPos":  {
+                                       "y":  49,
+                                       "w":  24,
+                                       "h":  1,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  12,
+                       "type":  "timeseries",
+                       "description":  "kind distinguishes successful/failed with/without retry. This counts logical outcomes, not individual attempts or 500 ms gaps; use isolated settings tests for those.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "resilience4j_retry_calls_total{job=\"spring-services\",application=\"event-service\"}",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Retry logical-call outcomes",
+                       "gridPos":  {
+                                       "y":  50,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  13,
+                       "type":  "timeseries",
+                       "description":  "Five permits per second per dependency. A 5-second scrape can miss short exhaustion; use the deterministic test for exact limits. No allowed/rejected limiter counter is exported in inspected evidence.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "resilience4j_ratelimiter_available_permissions{job=\"spring-services\",application=\"event-service\"}",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Rate limiter available permissions",
+                       "gridPos":  {
+                                       "y":  56,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  14,
+                       "type":  "timeseries",
+                       "description":  "Actual rejected HTTP responses. Empty before the first rejection is expected; not a count of all permitted remote lookups.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "sum by(status,uri) (http_server_requests_seconds_count{job=\"spring-services\",application=\"event-service\",status=\"429\"})",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Event HTTP 429 responses",
+                       "gridPos":  {
+                                       "y":  62,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  15,
+                       "type":  "timeseries",
+                       "description":  "1 identifies the active state. Scraping can miss brief HALF_OPEN; the Service helper also captures direct gauges between probes.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "resilience4j_circuitbreaker_state{job=\"spring-services\",application=\"event-service\",state=~\"closed|open|half_open\"}",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Circuit CLOSED / OPEN / HALF_OPEN",
+                       "gridPos":  {
+                                       "y":  68,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  16,
+                       "type":  "timeseries",
+                       "description":  "Logical calls after inner Retry completes; not every underlying HTTP attempt.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "resilience4j_circuitbreaker_calls_seconds_count{job=\"spring-services\",application=\"event-service\",kind=\"failed\"}",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Circuit failed logical calls",
+                       "gridPos":  {
+                                       "y":  74,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  17,
+                       "type":  "timeseries",
+                       "description":  "Calls rejected by circuit protection. Compare with OPEN and recovery; HTTP 503 alone does not establish an open circuit.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "resilience4j_circuitbreaker_not_permitted_calls_total{job=\"spring-services\",application=\"event-service\"}",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Circuit rejected calls",
+                       "gridPos":  {
+                                       "y":  80,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  18,
+                       "type":  "timeseries",
+                       "description":  "Unavailable responses can have different causes. Correlate with controlled outage, RemoteLookupService error translation, circuit gauges and actual trace. No dedicated fallback counter is exported.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "sum by(uri,status) (http_server_requests_seconds_count{job=\"spring-services\",application=\"event-service\",status=\"503\"})",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Event HTTP 503 - inspect cause before calling it fallback",
+                       "gridPos":  {
+                                       "y":  86,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "id":  19,
+                       "collapsed":  false,
+                       "panels":  [
+
+                                  ],
+                       "type":  "row",
+                       "title":  "D - Five required failures and recovery",
+                       "gridPos":  {
+                                       "y":  92,
+                                       "w":  24,
+                                       "h":  1,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  20,
+                       "type":  "timeseries",
+                       "description":  "Live Service/Database/RateLimit modes can populate this. Slow/Malformed/Network isolated tests are NOT scraped and will not change these charts.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "reqps"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "sum by(application,status) (rate(http_server_requests_seconds_count{job=\"spring-services\",status=~\"4..|5..\",uri!~\"/actuator.*\"}[1m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "HTTP errors by service and status",
+                       "gridPos":  {
+                                       "y":  93,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  21,
+                       "type":  "timeseries",
+                       "description":  "Observed server duration. A client timeout can be shorter than the 6000 ms upstream fault; this does not prove that fault was injected.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "s"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "sum by(application) (rate(http_server_requests_seconds_sum{job=\"spring-services\",uri!~\"/actuator.*\"}[1m])) / sum by(application) (rate(http_server_requests_seconds_count{job=\"spring-services\",uri!~\"/actuator.*\"}[1m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Mean HTTP response duration",
+                       "gridPos":  {
+                                       "y":  99,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "gridPos":  {
+                                       "y":  105,
+                                       "w":  24,
+                                       "h":  5,
+                                       "x":  0
+                                   },
+                       "title":  "Five failures - evidence boundary",
+                       "id":  22,
+                       "type":  "text",
+                       "options":  {
+                                       "content":  "Service outage: Service mode, HTTP 503 + circuit gauges + recovery. Database outage: Database mode, precise Logistics MySQL container stop/restore; correlate errors, not a unique DB metric. Slow: saved isolated HTTP test delays 6000 ms, bounded timeout and 3 attempts. Malformed: saved isolated test asserts 502 for invalid JSON/mismatched IDs. Network: saved isolated test changes SimpleDiscoveryClient address, then restores it. The last three do not inject faults into this live stack. Retry interval and exact permit count use Resilience mode saved assertions. No new fault endpoints are installed.",
+                                       "mode":  "markdown"
+                                   }
+                   },
+                   {
+                       "id":  23,
+                       "collapsed":  false,
+                       "panels":  [
+
+                                  ],
+                       "type":  "row",
+                       "title":  "E - Metrics and distributed tracing",
+                       "gridPos":  {
+                                       "y":  110,
+                                       "w":  24,
+                                       "h":  1,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "gridPos":  {
+                                       "y":  111,
+                                       "w":  24,
+                                       "h":  5,
+                                       "x":  0
+                                   },
+                       "title":  "Open the real interfaces",
+                       "id":  24,
+                       "type":  "text",
+                       "options":  {
+                                       "content":  "[Prometheus targets](http://localhost:9090/targets) | [Event raw metrics](http://localhost:8081/actuator/prometheus) | [Zipkin](http://localhost:9411/zipkin/) | [Eureka](http://localhost:8761) | [Config](http://localhost:8888/event-service/cloud). Run Show-ProfessorFailures.ps1 -Mode Trace -EventId YOUR_ID: use its retrieved trace URL only after Gateway, Event, Participant and Logistics spans are found. Saved startup traces contain only Gateway and Logistics; they do not prove four-service Feign communication.",
+                                       "mode":  "markdown"
+                                   }
+                   },
+                   {
+                       "id":  25,
+                       "collapsed":  false,
+                       "panels":  [
+
+                                  ],
+                       "type":  "row",
+                       "title":  "F - CQRS / Axon and independent persistence",
+                       "gridPos":  {
+                                       "y":  116,
+                                       "w":  24,
+                                       "h":  1,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "options":  {
+                                       "legend":  {
+                                                      "placement":  "bottom",
+                                                      "calcs":  [
+                                                                    "lastNotNull"
+                                                                ],
+                                                      "displayMode":  "table"
+                                                  }
+                                   },
+                       "id":  26,
+                       "type":  "timeseries",
+                       "description":  "Verified REST metric labels only: this is HTTP activity, not an Axon command/event counter. A 202 receipt is not proof the asynchronous projection is already visible.",
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "professor-prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "custom":  {
+                                                                           "spanNulls":  false
+                                                                       },
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{application}} {{instance}} {{name}} {{state}} {{kind}} {{status}} {{uri}}",
+                                           "expr":  "sum by(method,uri,status) (http_server_requests_seconds_count{job=\"spring-services\",application=\"event-service\",uri=~\"/api/events/cqrs/.*\"})",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "CQRS REST command/query request counts",
+                       "gridPos":  {
+                                       "y":  117,
+                                       "w":  24,
+                                       "h":  6,
+                                       "x":  0
+                                   }
+                   },
+                   {
+                       "gridPos":  {
+                                       "y":  123,
+                                       "w":  24,
+                                       "h":  5,
+                                       "x":  0
+                                   },
+                       "title":  "Inspect CQRS directly",
+                       "id":  27,
+                       "type":  "text",
+                       "options":  {
+                                       "content":  "[Axon](http://localhost:8024) | [CQRS queries](http://localhost:8080/api/events/cqrs/queries) | [Swagger](http://localhost:8081/swagger-ui/index.html) | [Angular](http://localhost:4200). Create CQRS Event, poll UUID query, inspect /api/events/cqrs/queries/UUID/history, update then delete. Show EventAggregate, EventMessages, EventProjection and @QueryHandler in source. Projection mode performs read-only MySQL inspection. Delete only your demo Event; remote Participant/Logistics remain. Authentication/authorization for application APIs is not implemented by Gateway routing.",
+                                       "mode":  "markdown"
+                                   }
+                   }
+               ],
+    "tags":  [
+                 "professor-evaluation"
+             ],
+    "editable":  false,
+    "timezone":  "browser",
+    "refresh":  "5s",
+    "title":  "Microservices — Professor Evaluation",
+    "uid":  "professor-evaluation"
+}
