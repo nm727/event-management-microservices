@@ -47,6 +47,9 @@
             "buildTarget": "events-management-frontend:build:development",
             "tsConfig": "tsconfig.spec.json",
             "runner": "vitest"
+          },
+          "configurations": {
+            "sonar": { "codeCoverage": true, "codeCoverageReporters": ["lcov", "text"] }
           }
         }
       }
